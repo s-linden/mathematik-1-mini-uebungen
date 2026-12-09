@@ -140,15 +140,15 @@ const UEBUNGEN = {
     titel: 'Die Wassermelone',
     art: 'melone',
     hinweis: '',
-    vorspann: 'Eine Wassermelone wiegt 4 kg und besteht zu 99 % aus Wasser. Sie liegt einige Zeit in der Sonne und verliert dabei Wasser, bis sie nur noch zu 98 % aus Wasser besteht. Wie viel wiegt sie jetzt?',
+    vorspann: 'Eine Wassermelone wiegt 4 kg und besteht zu 99 % aus Wasser. Sie liegt einige Zeit in der Sonne und verliert dabei Wasser, bis sie nur noch zu 98 % aus Wasser besteht. Wie viel wiegt sie jetzt?',
     aufgaben: [
       {
         id: 'i', art: 'zahl', nummer: 'Gewicht', frage: 'Wie viel wiegt die Melone jetzt?', einheit: 'g', richtig: 2000,
         testfalsch: [3960, 3960, 3920, 3980, 3900, 3000],
         grund: [
-          'Es verdunstet nur Wasser. Die Trockenmasse bleibt: 1 % von 4 kg = 40 g.',
-          'Nachher machen diese 40 g schon 2 % der Melone aus.',
-          'Also wiegt die Melone 40 g : 0,02 = 2000 g = 2 kg.',
+          'Es verdunstet nur Wasser. Die Trockenmasse bleibt: 1 % von 4 kg = 40 g.',
+          'Nachher machen diese 40 g schon 2 % der Melone aus.',
+          'Also wiegt die Melone 40 g : 0,02 = 2000 g = 2 kg.',
         ],
       },
     ],
