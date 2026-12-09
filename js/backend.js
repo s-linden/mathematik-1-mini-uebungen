@@ -137,7 +137,8 @@ const Backend = (() => {
       }
       if (a.art === 'zahl') {
         if (zufall < 0.5) return String(a.richtig);
-        return String([130, 140, 160, 170, 300, 100, 75][Math.floor(Math.random() * 7)]);
+        const falsch = a.testfalsch || [130, 140, 160, 170, 300, 100, 75];
+        return String(falsch[Math.floor(Math.random() * falsch.length)]);
       }
       if (a.art === 'wahl' && a.mehrfach) {
         if (zufall < 0.5) return Pruefung.loesung(a);

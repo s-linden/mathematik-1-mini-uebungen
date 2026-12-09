@@ -475,3 +475,27 @@ button.klein { font-size: 0.95rem; padding: 0.4em 0.8em; }
 .zahl-eingabe input { width: 7rem; font: inherit; padding: 0.35em 0.5em; border: 2px solid var(--border); border-radius: 10px; text-align: right; background: var(--surface); color: var(--text); }
 .zahl-eingabe input:focus { outline: 3px solid var(--accent); border-color: var(--accent); }
 .tisch-frage { font-weight: 700; }
+
+/* ---------- Knobelaufgabe Wassermelone (art: 'melone') ---------- */
+.melone-box { gap: 0.6rem; }
+.melone-skizze { display: block; width: 100%; height: auto; overflow: visible; }
+.melone-skizze .schale { fill: #15803d; }
+.melone-skizze .streifen { fill: none; stroke: #14532d; stroke-width: 9; stroke-linecap: round; }
+.melone-skizze .glanz { fill: #ffffff; opacity: 0.25; }
+.melone-skizze .sonne { fill: #facc15; stroke: #facc15; stroke-width: 4; stroke-linecap: round; }
+.melone-skizze .beschriftung { font: 700 23px system-ui, sans-serif; fill: var(--text); text-anchor: middle; }
+.melone-skizze .pfeil-linie { stroke: var(--muted); stroke-width: 3; }
+.melone-skizze .pfeil-kopf { fill: var(--muted); }
+.melone-skizze .pfeil-text { font: 400 22px system-ui, sans-serif; fill: var(--muted); text-anchor: middle; }
+.melone-skizze .melone-aufgabe { transition: opacity 0.5s; }
+.melone-skizze.loesung .melone-aufgabe { opacity: 0; }
+.melone-skizze .melone-loesung { opacity: 0; transition: opacity 0.6s 0.3s; }
+.melone-skizze.loesung .melone-loesung { opacity: 1; }
+.melone-skizze .wasser { fill: #60a5fa; stroke: #60a5fa; stroke-width: 2; transition: fill 0.4s, stroke 0.4s; }
+.melone-skizze .trocken { fill: #dc2626; }
+.melone-skizze .wasser.weg { fill: transparent; stroke: var(--border); stroke-dasharray: 4 3; }
+.melone-skizze .legende { font: 400 21px system-ui, sans-serif; fill: var(--text); }
+.melone-skizze .rechnung { font: 400 27px system-ui, sans-serif; fill: var(--text); }
+.melone-skizze .rechnung.schritt2 { opacity: 0; transition: opacity 0.6s; }
+.melone-skizze.fertig .rechnung.schritt2 { opacity: 1; }
+.melone-skizze .rechnung.ergebnis { font-weight: 700; fill: var(--richtig); font-size: 31px; }
