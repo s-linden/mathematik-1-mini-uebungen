@@ -499,3 +499,30 @@ button.klein { font-size: 0.95rem; padding: 0.4em 0.8em; }
 .melone-skizze .rechnung.schritt2 { opacity: 0; transition: opacity 0.6s; }
 .melone-skizze.fertig .rechnung.schritt2 { opacity: 1; }
 .melone-skizze .rechnung.ergebnis { font-weight: 700; fill: var(--richtig); font-size: 31px; }
+
+/* ---------- Knobelaufgabe Bergauf, bergab (art: 'fahrrad') ---------- */
+.fahrrad-box { gap: 0.6rem; }
+.fahrrad-box.mit-loesung .vorspann { display: none; }
+.fahrrad-skizze { display: block; width: 100%; height: auto; overflow: visible; }
+.fahrrad-skizze .strasse { fill: none; stroke: #78716c; stroke-width: 10; stroke-linejoin: round; stroke-linecap: round; }
+.fahrrad-skizze .rad circle, .fahrrad-skizze .rad path { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.fahrrad-skizze .haus { fill: #a16207; }
+.fahrrad-skizze .ort { font: 400 25px system-ui, sans-serif; fill: var(--muted); text-anchor: middle; }
+.fahrrad-skizze .ort.start { text-anchor: start; }
+.fahrrad-skizze .beschriftung { font: 700 30px system-ui, sans-serif; fill: var(--text); text-anchor: middle; }
+.fahrrad-skizze .beschriftung.tempo { font-weight: 400; }
+.fahrrad-skizze .ziel { font: 700 29px system-ui, sans-serif; fill: var(--accent); text-anchor: middle; }
+.fahrrad-skizze .fahrrad-loesung { opacity: 0; transition: opacity 0.6s 0.3s; }
+.fahrrad-skizze.loesung .fahrrad-loesung { opacity: 1; }
+.fahrrad-skizze .budget { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.fahrrad-skizze .bergauf { fill: #f59e0b; }
+.fahrrad-skizze .bergab { fill: var(--richtig); }
+.fahrrad-skizze .balken-text { font: 700 25px system-ui, sans-serif; fill: #ffffff; text-anchor: middle; }
+.fahrrad-skizze .skala line { stroke: var(--muted); stroke-width: 2; }
+.fahrrad-skizze .skala text { font: 400 22px system-ui, sans-serif; fill: var(--muted); text-anchor: middle; }
+.fahrrad-skizze .skala .einheit { text-anchor: start; }
+.fahrrad-skizze .rechnung { font: 400 30px system-ui, sans-serif; fill: var(--text); }
+.fahrrad-skizze .rechnung.ergebnis { font-weight: 700; fill: var(--richtig); font-size: 33px; }
+.fahrrad-skizze.unmoeglich .rechnung.ergebnis { fill: var(--falsch); }
+.fahrrad-skizze .schritt2, .fahrrad-skizze .schritt3 { opacity: 0; transition: opacity 0.6s; }
+.fahrrad-skizze.schritt2 .schritt2, .fahrrad-skizze.fertig .schritt3 { opacity: 1; }

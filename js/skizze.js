@@ -53,6 +53,7 @@ const Skizze = (() => {
     if (uebung.art === 'auswahl') return Auswahl.erstelle(box, uebung, optionen);
     if (uebung.art === 'tisch') return Tisch.erstelle(box, uebung, optionen);
     if (uebung.art === 'melone') return Melone.erstelle(box, uebung, optionen);
+    if (uebung.art === 'fahrrad') return Fahrrad.erstelle(box, uebung, optionen);
     const svg = neu('svg', {
       class: 'skizze',
       viewBox: uebung.viewBox,

@@ -154,6 +154,44 @@ const UEBUNGEN = {
     ],
   },
 
+  // Knobelaufgabe mit Skizze (art: 'fahrrad', Zeichnung und Animation in js/fahrrad.js), nach Wertheimers Frage an Einstein.
+  //   ziel: angestrebter Durchschnitt (km/h); budget: Minuten für 4 km bei diesem Durchschnitt; rest: Minuten, die für bergab bleiben
+  'bergauf-bergab': {
+    titel: 'Bergauf, bergab',
+    art: 'fahrrad',
+    hinweis: '',
+    vorspann: 'Ihr Weg zur Hochschule: erst 2 km bergauf, dann 2 km bergab. Bergauf schaffen Sie mit dem Rad nur 15 km/h. Wie schnell müssen Sie bergab fahren, um im Durchschnitt auf i) 20 km/h, ii) 30 km/h zu kommen?',
+    aufgaben: [
+      {
+        id: 'i', art: 'zahl', nummer: 'i)', frage: 'i) Wie schnell müssen Sie bergab fahren, damit Sie im Durchschnitt auf 20 km/h kommen?',
+        einheit: 'km/h', richtig: 30, testfalsch: [25, 25, 25, 25, 35, 40],
+        ziel: 20, budget: 12, rest: 4, ergebnis: 'Bergab: 2 km in 4 min, also 30 km/h',
+        grund: [
+          '4 km mit 20 km/h dauern 12 min.',
+          'Bergauf: 2 km mit 15 km/h dauern schon 8 min.',
+          'Für 2 km bergab bleiben 4 min, das sind 30 km/h.',
+        ],
+      },
+      {
+        id: 'ii', art: 'wahl', nummer: 'ii)', text: 'Wie schnell müssen Sie bergab fahren, damit Sie im Durchschnitt auf 30 km/h kommen?',
+        frage: 'ii) Wie schnell müssen Sie bergab fahren, damit Sie im Durchschnitt auf 30 km/h kommen?',
+        optionen: [
+          { wert: '45', anzeige: '45 km/h' },
+          { wert: '60', anzeige: '60 km/h' },
+          { wert: '90', anzeige: '90 km/h' },
+          { wert: 'nie', anzeige: 'Das geht nicht.' },
+        ],
+        richtig: 'nie',
+        ziel: 30, budget: 8, rest: 0, ergebnis: 'Für bergab bleibt keine Zeit: Das geht nicht!',
+        grund: [
+          '4 km mit 30 km/h dauern 8 min.',
+          'Bergauf: 2 km mit 15 km/h dauern schon 8 min.',
+          'Für bergab bleibt keine Zeit, egal wie schnell Sie fahren.',
+        ],
+      },
+    ],
+  },
+
   // Auswahl-Übung (art: 'auswahl'): Aufgaben in Gruppen (gruppen: gemeinsame Frage, darf leer sein), je Aufgabe Text, Optionen, richtige Antwort
   //   frage: kurze Frage für die Beamer-Auswertung
   //   mehrfach: true = mehrere Antworten wählbar, richtig ist dann eine Liste
