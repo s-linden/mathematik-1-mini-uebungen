@@ -14,7 +14,7 @@
     for (const v of ['loading', 'message', 'form', 'ergebnis']) $('view-' + v).hidden = v !== view;
     $('skizze-box').hidden = view !== 'form' && view !== 'ergebnis';
     // Nur die Skizze beim Eingeben bleibt oben festgepinnt.
-    $('skizze-box').classList.toggle('frei', view === 'ergebnis' || (uebung && ['aussagen', 'tisch', 'melone', 'fahrrad'].includes(uebung.art)));
+    $('skizze-box').classList.toggle('frei', view === 'ergebnis' || (uebung && ['aussagen', 'tisch', 'melone'].includes(uebung.art)));
   }
 
   function message(title, text) {
