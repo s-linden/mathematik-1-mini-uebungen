@@ -13,6 +13,11 @@ Mit `freigabeBeiAuswertung: true` (in `js/uebungen.js`, derzeit bei der Vektorpa
 
 Die Reihenfolge der Terme spielt keine Rolle: `−c + b` und `b − c` zählen als dieselbe Antwort.
 
+## Der Mathe-Weihnachtsbaum
+
+[`weihnachtsbaum/index.html`](weihnachtsbaum/index.html) ist eine eigenständige Seite zum Selberrechnen, z. B. als Link in Moodle. Sie braucht keine Runde und keinen Code, und es werden keine Antworten übertragen; der Fortschritt bleibt im Browser.
+Neun Kugeln (eine Aufgabe je Kapitel 1 bis 9) ergeben das Lösungswort, danach folgt der Stern mit den Lösungen von z⁵ = 32. Die Aufgaben stehen oben im Skriptteil unter `AUFGABEN`.
+
 ## Neue Miniübung ergänzen
 
 Alle Übungen stehen in [`js/uebungen.js`](js/uebungen.js), die Auswahl dazu erscheint am Beamer. Es gibt diese Arten:

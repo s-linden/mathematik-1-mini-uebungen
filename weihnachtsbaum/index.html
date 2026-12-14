@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Mathe-Weihnachtsbaum</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  :root {
+    --nacht: #0d2233; --nacht-tief: #081622; --schnee: #eef4f7; --warm: #ffd27a;
+    --karte: #fffdf8; --text: #1d2a33; --leise: #566570; --linie: #d9d4c7;
+    --rot: #b3202c; --gruen: #17633f; --gold: #c98a12;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center;
+    font: 1.06rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--schnee);
+    background: linear-gradient(var(--nacht-tief), var(--nacht) 55%, #1c3d50) fixed;
+  }
+  header { text-align: center; padding: 1rem 1rem 0; max-width: 44rem; position: relative; z-index: 1; }
+  h1 { font: 700 clamp(1.6rem, 5vw, 2.3rem)/1.15 Georgia, "Times New Roman", serif; margin: 0 0 0.35rem; text-wrap: balance; }
+  header p { margin: 0; color: #c6d6df; text-wrap: balance; }
+  button { font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
+
+  #baum { display: block; overflow: visible; width: min(96vw, 35rem); height: auto; max-height: max(27rem, calc(100svh - 14rem)); position: relative; z-index: 1; }
+  .kugel { cursor: pointer; }
+  .kugel:focus { outline: none; }
+  .kugel:focus-visible .ring { stroke: var(--warm); stroke-width: 4; }
+  .kugel .ring { fill: transparent; }
+  .kugel .glas { fill: #5d7a7c; stroke: #a9c0c1; stroke-width: 2; transition: fill 0.8s; }
+  .kugel:hover .glas { fill: #76969a; }
+  .kugel .schein { opacity: 0; transition: opacity 1s; }
+  .kugel text { font: 700 27px Georgia, serif; fill: #fff; text-anchor: middle; pointer-events: none; }
+  .kugel.an .schein { opacity: 0.85; }
+  .kugel.an text { font-size: 33px; }
+  .kugel.an .glas { stroke: #fff3d6; }
+  .kugel.f0.an .glas { fill: url(#rot); } .kugel.f1.an .glas { fill: url(#gold); } .kugel.f2.an .glas { fill: url(#blau); }
+  .licht { fill: #2c5a47; transition: fill 0.8s; }
+  .licht.an { fill: #ffe7ad; filter: drop-shadow(0 0 4px #ffc861); }
+  #stern { cursor: pointer; }
+  #stern:focus { outline: none; }
+  #stern:focus-visible .umriss { stroke-width: 5; stroke: var(--warm); }
+  #stern .umriss { fill: rgba(255,255,255,0.05); stroke: #9fb4bd; stroke-width: 2.5; stroke-dasharray: 6 5; stroke-linejoin: round; }
+  #stern .schein { opacity: 0; transition: opacity 1.2s; }
+  #stern.bereit .umriss { stroke: var(--warm); animation: ruf 1.8s ease-in-out infinite; }
+  #stern.an .umriss { fill: #ffd257; stroke: #fff0bd; stroke-dasharray: none; animation: none; }
+  #stern.an .schein { opacity: 1; }
+  @keyframes ruf { 50% { fill: rgba(255,210,122,0.45); } }
+
+  #wort { display: flex; justify-content: center; gap: 0.3rem; margin: 0.3rem 0 0; position: relative; z-index: 1; }
+  #wort span { width: clamp(1.8rem, 8.5vw, 2.5rem); height: clamp(2.1rem, 10vw, 2.9rem); display: grid; place-items: center; border-radius: 6px;
+    border: 1.5px solid #52707f; font: 700 1.5rem Georgia, serif; color: #7f9ba8; }
+  #wort span.an { background: var(--warm); border-color: var(--warm); color: #4a2b00; }
+  #stand { margin: 0.6rem 1rem 0; text-align: center; min-height: 1.6em; position: relative; z-index: 1; text-wrap: balance; }
+  #gruss { font: 700 1.5rem/1.3 Georgia, serif; color: var(--warm); }
+  footer { margin: auto 0 0; padding: 0.7rem 1rem 1rem; font-size: 0.88rem; color: #b5c8d2; text-align: center; position: relative; z-index: 1; }
+  footer button { background: none; border: 0; padding: 0.3rem; color: inherit; text-decoration: underline; }
+  #schnee { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+  dialog { width: min(36rem, calc(100vw - 1.2rem)); max-height: calc(100dvh - 1.2rem); overflow: auto; border: 0; border-radius: 14px; padding: 1.2rem 1.3rem 1.3rem;
+    background: var(--karte); color: var(--text); }
+  dialog::backdrop { background: rgba(4, 14, 22, 0.72); }
+  dialog :focus-visible { outline-color: #1f5fbf; }
+  .kopf { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+  .kopf p { margin: 0; color: var(--leise); font-size: 0.95rem; }
+  h2 { font: 700 1.5rem/1.2 Georgia, serif; margin: 0.1rem 0 0.7rem; }
+  .zu { border: 0; background: none; font-size: 1.7rem; line-height: 1; min-width: 2.75rem; min-height: 2.75rem; margin: -0.6rem -0.7rem 0 0; color: var(--leise); }
+  .text p { margin: 0 0 0.7rem; }
+  .katex-display { margin: 0.7rem 0; overflow-x: auto; overflow-y: hidden; padding: 0.15rem 0; }
+  form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0.9rem 0 0; }
+  form label { display: flex; align-items: center; gap: 0.5rem; }
+  input { font: inherit; font-size: 1.2rem; width: 6.2rem; padding: 0.45rem 0.6rem; border: 2px solid #a9a28f; border-radius: 8px; background: #fff; color: var(--text); text-align: right; }
+  .knopf { min-height: 2.75rem; padding: 0.5rem 1.1rem; border-radius: 8px; border: 2px solid var(--gruen); background: var(--gruen); color: #fff; font-weight: 600; }
+  .knopf:hover { filter: brightness(1.12); }
+  .knopf.leise { background: none; color: var(--gruen); }
+  .reihe { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+  .meldung { margin: 0.8rem 0 0; min-height: 1.5em; font-weight: 600; }
+  .meldung.falsch { color: var(--rot); } .meldung.gut { color: var(--gruen); }
+  .kasten { margin-top: 0.8rem; padding: 0.75rem 0.95rem; border-radius: 8px; background: #f3eddc; }
+  .kasten strong { display: block; } .kasten p { margin: 0.3rem 0 0; }
+  .ebene { display: block; width: min(100%, 24rem); margin: 0.4rem auto; touch-action: manipulation; }
+  .ebene .achse { stroke: #8b959b; stroke-width: 1.3; } .ebene .kreis { fill: none; stroke: #a9b3b8; stroke-width: 1.3; stroke-dasharray: 5 4; }
+  .ebene text { font: italic 17px Georgia, serif; fill: var(--text); text-anchor: middle; }
+  .ebene .p { cursor: pointer; } .ebene .p .flaeche { fill: transparent; } .ebene .p .pkt { fill: #1f5fbf; } .ebene .p.jetzt .pkt { fill: var(--rot); }
+  .ebene .p:focus { outline: none; } .ebene .p:focus-visible .pkt { stroke: #1f5fbf; stroke-width: 6; }
+  .ebene .kante { stroke: var(--gold); stroke-width: 4; stroke-linecap: round; }
+  .ebene .fuell { fill: #ffd257; opacity: 0; transition: opacity 0.8s; } .ebene.fertig .fuell { opacity: 0.85; }
+  .ebene .dreh { transform-origin: 0 0; transition: transform 1.5s ease-in-out; } .ebene.gedreht .dreh { transform: rotate(-90deg); }
+  .ebene .name { transition: opacity 0.3s; } .ebene.gedreht .name { opacity: 0; }
+  @media (max-width: 480px) { .katex-display > .katex { font-size: 0.98em; } dialog { padding: 1rem 1rem 1.1rem; } }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Der Mathe-Weihnachtsbaum</h1>
+  <p>Hinter jeder Kugel steckt eine Aufgabe aus einem Kapitel. Bringen Sie alle neun zum Leuchten, dann fehlt nur noch der Stern.</p>
+</header>
+
+<svg id="baum" viewBox="30 0 540 690" role="group" aria-label="Weihnachtsbaum mit neun Kugeln und einem Stern"></svg>
+<div id="wort" aria-label="Lösungswort"></div>
+<div id="stand" aria-live="polite"></div>
+<footer>Ihr Fortschritt wird nur in diesem Browser gespeichert. <button id="neu" type="button">Von vorn beginnen</button></footer>
+<canvas id="schnee" hidden></canvas>
+
+<dialog id="dialog" aria-labelledby="titel">
+  <div class="kopf"><p id="kapitel"></p><button class="zu" type="button" id="zu" aria-label="Schließen">×</button></div>
+  <h2 id="titel"></h2>
+  <div id="inhalt"></div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script>
+'use strict';
+const R = String.raw;
+
+// Aufgaben: eine je Kapitel. Texte mit Formeln zwischen $…$ (abgesetzt: $$…$$), ~ ist ein geschütztes Leerzeichen.
+//   richtig: ganze Zahl; fehler: Hinweis zu typischen falschen Antworten; weg: Lösungsweg
+//   Die Buchstaben ergeben von oben nach unten das Lösungswort.
+const AUFGABEN = [
+  {
+    buchstabe: 'L', kapitel: 'Elementare Grundlagen', titel: 'Das klemmende Türchen',
+    text: [R`Am Adventskalender klemmt ein Türchen. Auf dem Kalender steht nur, dass seine Nummer $x$ diese Gleichung löst:`,
+      R`$$\ln(x)+\ln(x-2)=\ln(24)$$`, 'Welches Türchen klemmt?'],
+    vor: R`$x=$`, richtig: 6,
+    tipp: R`Fassen Sie die linke Seite mit $\ln(a)+\ln(b)=\ln(a\cdot b)$ zusammen. Prüfen Sie am Ende, welche Lösungen Sie in die Gleichung einsetzen dürfen.`,
+    fehler: { '-4': R`$-4$ löst zwar die quadratische Gleichung, aber $\ln(-4)$ ist nicht definiert.` },
+    weg: [R`$\ln(x\cdot(x-2))=\ln(24)$, also $x^2-2x-24=0$.`, R`Die Lösungen sind $x=6$ und $x=-4$. Der Logarithmus ist nur für positive Zahlen definiert, also bleibt $x=6$.`,
+      'Es ist das Nikolaustürchen.'],
+  },
+  {
+    buchstabe: 'E', kapitel: 'Funktionen', titel: 'Die schwingende Kugel',
+    text: ['Jemand ist an den Baum gestoßen. Eine Kugel pendelt hin und her, nach $t$ Sekunden ist ihre Auslenkung (in cm)',
+      R`$$x(t)=2\cdot\cos\!\left(\frac{\pi}{28}\cdot t\right).$$`, R`Nach wie vielen Sekunden ist die Auslenkung zum ersten Mal auf $\sqrt{2}$~cm gesunken?`],
+    vor: R`$t=$`, einheit: 's', richtig: 7,
+    tipp: R`Lösen Sie nach dem Kosinus auf. Für welchen Winkel im Bogenmaß gilt $\cos(\varphi)=\frac{\sqrt{2}}{2}$?`,
+    fehler: { 45: 'Der Winkel ist 45°, aber hier wird im Bogenmaß gerechnet. Und gefragt ist nach $t$.', 14: R`Für $t=14$ ist $x(t)=0$, die Kugel hängt dann genau in der Mitte.` },
+    weg: [R`$\cos\!\left(\frac{\pi}{28}t\right)=\frac{\sqrt{2}}{2}$ gilt zum ersten Mal für $\frac{\pi}{28}t=\frac{\pi}{4}$.`, R`Also ist $t=\frac{28}{4}=7$.`],
+  },
+  {
+    buchstabe: 'B', kapitel: 'Vektorräume', titel: 'Alle ziehen an einem Strang',
+    text: ['Zwei Rentiere ziehen den Schlitten, Rudolf mit der Kraft $\\vec{u}$ und Comet mit der Kraft $\\vec{v}$:',
+      R`$$\vec{u}=\begin{pmatrix}2\\-1\\4\end{pmatrix},\quad \vec{v}=\begin{pmatrix}6\\-3\\t\end{pmatrix}$$`,
+      R`Für welches $t\in\mathbb{R}$ ziehen beide in dieselbe Richtung, sodass $\vec{v}$ ein Vielfaches von $\vec{u}$ ist?`],
+    vor: R`$t=$`, richtig: 12,
+    tipp: R`Gesucht ist eine Zahl $\lambda$ mit $\vec{v}=\lambda\cdot\vec{u}$. Die ersten beiden Komponenten verraten $\lambda$.`,
+    fehler: { 8: R`Sie haben vermutlich addiert. Ein Vielfaches entsteht, wenn jede Komponente mit derselben Zahl multipliziert wird.`, 3: R`$\lambda=3$ ist der richtige Faktor. Was folgt daraus für $t$?` },
+    weg: [R`Aus $6=\lambda\cdot 2$ folgt $\lambda=3$, und das passt auch zu $-3=\lambda\cdot(-1)$.`, R`Also ist $t=3\cdot 4=12$ und $\vec{v}=3\,\vec{u}$.`],
+  },
+  {
+    buchstabe: 'K', kapitel: 'Vektorrechnung', titel: 'Der Baum am Hang',
+    text: [R`Ein Weihnachtsbaum steht an einem Hang. Die Vektoren $\vec{a}$ und $\vec{b}$ liegen im Hang, der Stamm zeigt in Richtung $\vec{s}$:`,
+      R`$$\vec{a}=\begin{pmatrix}2\\1\\0\end{pmatrix},\quad \vec{b}=\begin{pmatrix}0\\3\\1\end{pmatrix},\quad \vec{s}=\begin{pmatrix}3\\-6\\t\end{pmatrix}$$`,
+      R`Für welches $t\in\mathbb{R}$ steht der Stamm senkrecht auf dem Hang, also orthogonal zu $\vec{a}$ und $\vec{b}$?`],
+    vor: R`$t=$`, richtig: 18,
+    tipp: R`Zwei Vektoren sind orthogonal, wenn ihr Skalarprodukt null ist. Alternativ liefert $\vec{a}\times\vec{b}$ einen Vektor, der auf beiden senkrecht steht.`,
+    fehler: { '-18': 'Prüfen Sie das Vorzeichen beim Umstellen.', 6: R`6 ist die dritte Komponente von $\vec{a}\times\vec{b}$. Der Vektor $\vec{s}$ ist aber ein Vielfaches davon.` },
+    weg: [R`$\vec{a}\cdot\vec{s}=6-6+0=0$ gilt immer. Aus $\vec{b}\cdot\vec{s}=0-18+t=0$ folgt $t=18$.`,
+      R`Oder mit dem Vektorprodukt: $$\vec{a}\times\vec{b}=\begin{pmatrix}1\\-2\\6\end{pmatrix}$$ Das Dreifache davon ist $\vec{s}$, also $t=3\cdot 6=18$.`],
+  },
+  {
+    buchstabe: 'U', kapitel: 'Punkte, Geraden und Ebenen', titel: 'Die Sternschnuppe',
+    text: ['Eine Sternschnuppe fliegt entlang der Geraden', R`$$g:\ \vec{r}(t)=\begin{pmatrix}1\\0\\3\end{pmatrix}+t\begin{pmatrix}1\\-6\\-2\end{pmatrix}.$$`,
+      'Wie steil ein Dach ist, hängt vom Parameter $a$ ab. Es liegt in der Ebene', R`$$E_a:\ 2x-y+az=4,\quad a\in\mathbb{R}.$$`,
+      R`Für genau einen Wert von $a$ verläuft $g$ parallel zu $E_a$, und die Sternschnuppe trifft das Dach nicht. Für welchen?`],
+    vor: R`$a=$`, richtig: 4,
+    tipp: R`Setzen Sie $x=1+t$, $y=-6t$ und $z=3-2t$ in die Ebenengleichung ein und sortieren Sie nach $t$. Wann gibt es keine Lösung?`,
+    fehler: { '-4': 'Prüfen Sie das Vorzeichen beim Umstellen.', '-2': R`Achten Sie auf $-y=-(-6t)=+6t$.` },
+    weg: [R`Einsetzen ergibt $2(1+t)+6t+a(3-2t)=4$, also $(8-2a)\cdot t=2-3a$.`,
+      R`Für $a\neq 4$ darf man durch $8-2a$ teilen, und es gibt genau einen Schnittpunkt. Für $a=4$ steht dort $0\cdot t=-10$. Das hat keine Lösung, also ist $g$ parallel zu $E_4$.`,
+      R`Schneller geht es mit dem Normalenvektor: $\vec{n}_a\cdot\vec{u}=2+6-2a=0$ ergibt $a=4$. Dann ist nur noch zu prüfen, dass $g$ nicht in der Ebene liegt.`],
+  },
+  {
+    buchstabe: 'C', kapitel: 'Matrizenrechnung', titel: 'In der Weihnachtsbäckerei',
+    text: ['Die Matrix $\\mathbf{A}$ gibt an, wie viel Mehl (1.~Zeile), Zucker (2.~Zeile) und Butter (3.~Zeile) man für je ein Blech Lebkuchen, Kipferl und Zimtsterne braucht (1. bis 3.~Spalte). Alle Einträge sind in der Einheit 100~g angegeben, eine 3 bedeutet also 300~g. Gebacken werden 2~Bleche Lebkuchen, 3~Bleche Kipferl und 1~Blech Zimtsterne:',
+      R`$$\mathbf{A}=\begin{pmatrix}3&2&1\\1&1&2\\1&1&0\end{pmatrix},\quad \vec{b}=\begin{pmatrix}2\\3\\1\end{pmatrix}$$`,
+      R`Berechnen Sie $\mathbf{A}\cdot\vec{b}$. Wie viel Gramm wiegen alle Zutaten zusammen?`],
+    einheit: 'g', richtig: 2500,
+    tipp: 'Rechnen Sie „Zeile mal Spalte“. Das Ergebnis ist ein Vektor mit den Mengen für Mehl, Zucker und Butter. Addieren Sie seine Komponenten und denken Sie an die Einheit 100~g.',
+    fehler: {
+      25: 'Fast! Die Einträge sind in der Einheit 100~g angegeben. Wie viel Gramm sind das?',
+      '2.5': 'Das stimmt in Kilogramm. Gefragt ist nach Gramm.',
+      2600: 'Sie haben vermutlich Zeilen und Spalten vertauscht. Gerechnet wird „Zeile mal Spalte“.',
+      26: 'Sie haben vermutlich Zeilen und Spalten vertauscht. Gerechnet wird „Zeile mal Spalte“. Denken Sie außerdem an die Einheit 100~g.',
+      1300: 'So viel Mehl braucht man. Gefragt ist nach allen drei Zutaten zusammen.',
+      1200: 'Das reicht für je ein Blech. Wie viele Bleche werden gebacken?',
+    },
+    weg: [R`$$\mathbf{A}\cdot\vec{b}=\begin{pmatrix}6+6+1\\2+3+2\\2+3+0\end{pmatrix}=\begin{pmatrix}13\\7\\5\end{pmatrix}$$`, 'Man braucht also 1300~g Mehl, 700~g Zucker und 500~g Butter. Zusammen sind das 2500~g.'],
+  },
+  {
+    buchstabe: 'H', kapitel: 'Matrizen als Abbildungen', titel: 'Die Zuckerstangen-Maschine',
+    text: ['Eine Maschine verformt Zuckerstangen. Aus dem Vektor einer Stange macht sie sein Produkt mit der Matrix',
+      R`$$\mathbf{A}=\begin{pmatrix}5&4&0\\4&5&0\\0&0&3\end{pmatrix}.$$`,
+      R`Stangen in Richtung eines Eigenvektors behalten ihre Richtung und werden nur um den Eigenwert gestreckt. Wie groß ist der größte Eigenwert von $\mathbf{A}$?`],
+    vor: R`$\lambda=$`, richtig: 9,
+    tipp: R`Berechnen Sie $\det(\mathbf{A}-\lambda\mathbf{E})$ mit der Regel von Sarrus und klammern Sie $(3-\lambda)$ aus.`,
+    fehler: { 1: '1 ist ein Eigenwert, aber es gibt noch größere.', 3: '3 ist ein Eigenwert, aber es gibt noch einen größeren.', 27: 'Das ist die Determinante, also das Produkt der drei Eigenwerte.', 5: 'Die Einträge auf der Diagonalen sind nur bei Dreiecksmatrizen die Eigenwerte.' },
+    weg: [R`Aus $\det(\mathbf{A}-\lambda\mathbf{E})=0$ wird nach dem Ausklammern $$(3-\lambda)\cdot\left[(5-\lambda)^2-16\right]=0.$$`,
+      R`Ein Produkt ist null, wenn einer der Faktoren null ist. Am ersten Faktor $(3-\lambda)$ kann man den Eigenwert $\lambda_1=3$ direkt ablesen. Die eckige Klammer sollte man deshalb nicht mit $(3-\lambda)$ ausmultiplizieren.`,
+      R`Es bleibt nur noch eine quadratische Gleichung zu lösen: $$(5-\lambda)^2-16=0$$ Also ist $(5-\lambda)^2=16$ und damit $5-\lambda=\pm 4$. Das ergibt $\lambda_2=1$ und $\lambda_3=9$.`,
+      R`Der größte Eigenwert ist $\lambda_3=9$. Zu ihm gehört zum Beispiel der Eigenvektor mit den Komponenten $1$, $1$ und $0$.`,
+      R`Übrigens ist $\det(\mathbf{A})=27\neq 0$. Also ist $\mathbf{A}$ invertierbar, und die Maschine kann jede Verformung rückgängig machen.`],
+  },
+  {
+    buchstabe: 'E', kapitel: 'Komplexe Zahlen', titel: 'Die Weihnachtspyramide',
+    text: ['Auf einer Weihnachtspyramide steht eine Figur im Punkt 1 der Gaußschen Zahlenebene. Bei jedem Schritt wird ihre Position mit',
+      R`$$z=\frac{3+\mathrm{i}}{2-\mathrm{i}}$$`,
+      'multipliziert. Sie dreht sich also und wandert dabei nach außen. Nach acht Schritten steht sie wieder auf der positiven reellen Achse. Bei welcher Zahl?'],
+    vor: R`$z^8=$`, richtig: 16,
+    tipp: R`Bringen Sie $z$ zuerst in Normalform, indem Sie mit dem konjugiert Komplexen des Nenners erweitern. Dann hilft die Exponentialform.`,
+    fehler: { 8: R`Der Betrag von $z$ wird mit 8 potenziert, nicht multipliziert.`, 2: R`Haben Sie den Betrag von $z$ mit 8 potenziert?`, '-16': 'Der Betrag stimmt. Prüfen Sie noch einmal den Winkel.', '-4': R`Das ist $z^4$, also erst die halbe Runde.`, 256: R`Der Betrag von $z$ ist $\sqrt{2}$, nicht 2.` },
+    weg: [R`$$z=\frac{(3+\mathrm{i})(2+\mathrm{i})}{(2-\mathrm{i})(2+\mathrm{i})}=\frac{5+5\mathrm{i}}{5}=1+\mathrm{i}$$ In Exponentialform ist $z=\sqrt{2}\,\mathrm{e}^{\mathrm{i}\frac{\pi}{4}}$, also`,
+      R`$$z^8=\left(\sqrt{2}\right)^8\mathrm{e}^{\mathrm{i}\cdot 8\cdot\frac{\pi}{4}}=16\,\mathrm{e}^{\mathrm{i}\cdot 2\pi}=16.$$`],
+  },
+  {
+    buchstabe: 'N', kapitel: 'Folgen, Grenzwerte und Stetigkeit', titel: 'Die Lücke um Mitternacht',
+    text: ['Die Funktion', R`$$f(x)=\frac{x^2-144}{x-12}$$`, R`ist an der Stelle $x_0=12$ nicht definiert. Die Lücke lässt sich aber schließen. Welchen Wert muss $f(12)$ bekommen, damit $f$ dort stetig ist?`],
+    vor: R`$f(12)=$`, richtig: 24,
+    tipp: R`Gesucht ist $\displaystyle\lim_{x\to 12}f(x)$. Zerlegen Sie den Zähler mit der dritten binomischen Formel.`,
+    fehler: { 0: R`$\tfrac{0}{0}$ ist nicht 0, sondern unbestimmt. Kürzen Sie, bevor Sie den Grenzwert bilden.`, 12: 'Nach dem Kürzen bleibt mehr als nur $x$ übrig.', 1: 'Kürzen darf man nur Faktoren. Zerlegen Sie zuerst den Zähler.' },
+    weg: [R`Für $x\neq 12$ ist $$\frac{(x-12)(x+12)}{x-12}=x+12,$$ und der Grenzwert für $x\to 12$ ist $24$.`, 'Und am 24. ist Heiligabend.'],
+  },
+];
+const POSITIONEN = [[300, 212], [246, 322], [354, 322], [204, 424], [300, 424], [396, 424], [176, 545], [300, 545], [424, 545]];
+
+// ---------- Hilfen ----------
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function svg(name, attribute, eltern) {
+  const el = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attribute || {})) el.setAttribute(k, v);
+  if (eltern) eltern.appendChild(el);
+  return el;
+}
+function html(name, klasse, eltern, text) {
+  const el = document.createElement(name);
+  if (klasse) el.className = klasse;
+  if (text !== undefined) mix(el, text);
+  if (eltern) eltern.appendChild(el);
+  return el;
+}
+// Text mit Formeln; ohne KaTeX (z. B. offline) bleibt der Quelltext lesbar
+function mix(el, text) {
+  el.replaceChildren();
+  for (const teil of text.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/)) {
+    if (!teil) continue;
+    if (teil[0] !== '$') { el.append(teil.replace(/~/g, '\u00a0')); continue; }
+    const gross = teil.startsWith('$$');
+    const s = document.createElement('span');
+    const tex = teil.slice(gross ? 2 : 1, gross ? -2 : -1);
+    if (window.katex) katex.render(tex, s, { displayMode: gross, throwOnError: false }); else s.textContent = tex;
+    el.append(s);
+  }
+  return el;
+}
+// „16“, „ 16,0 “, „−4“, „2.500“, „2 500“ → Zahl, sonst null
+function zahl(s) {
+  let t = s.trim().replace(/[−–]/g, '-');
+  if (/^[+-]?\d{1,3}([.\s]\d{3})+(,\d+)?$/.test(t)) t = t.replace(/[.\s]/g, ''); // Tausendertrennung
+  t = t.replace(',', '.');
+  return /^[+-]?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+}
+// Enter und Leertaste für anklickbare SVG-Gruppen
+function bedienbar(g, name, tun) {
+  g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', name);
+  g.onclick = tun;
+  g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tun(); } };
+}
+
+// ---------- Fortschritt ----------
+const SPEICHER = 'mathe-weihnachtsbaum';
+let geloest = new Set(), sternAn = false;
+try {
+  const s = JSON.parse(localStorage.getItem(SPEICHER) || '{}');
+  geloest = new Set((s.geloest || []).filter((i) => AUFGABEN[i]));
+  sternAn = !!s.stern && geloest.size === AUFGABEN.length;
+} catch (e) { /* Speichern nicht erlaubt: Es geht auch ohne. */ }
+function sichern() {
+  try { localStorage.setItem(SPEICHER, JSON.stringify({ geloest: [...geloest], stern: sternAn })); } catch (e) { /* siehe oben */ }
+}
+
+// ---------- Baum ----------
+const kugeln = [], lichter = [];
+let stern;
+const sternPunkte = (r) => Array.from({ length: 10 }, (_, i) => {
+  const w = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.382 : r;
+  return `${(Math.cos(w) * q).toFixed(1)},${(Math.sin(w) * q).toFixed(1)}`;
+}).join(' ');
+
+function baueBaum() {
+  const b = $('baum');
+  b.innerHTML = `<defs>
+    <radialGradient id="rot" cx="35%" cy="30%"><stop offset="0" stop-color="#ff8d7f"/><stop offset="0.5" stop-color="#d3323a"/><stop offset="1" stop-color="#8d1320"/></radialGradient>
+    <radialGradient id="gold" cx="35%" cy="30%"><stop offset="0" stop-color="#ffe59a"/><stop offset="0.5" stop-color="#cf8d16"/><stop offset="1" stop-color="#8a5605"/></radialGradient>
+    <radialGradient id="blau" cx="35%" cy="30%"><stop offset="0" stop-color="#b9e6ff"/><stop offset="0.5" stop-color="#3386bd"/><stop offset="1" stop-color="#15527e"/></radialGradient>
+    <radialGradient id="schein"><stop offset="0.3" stop-color="#ffd98a" stop-opacity="0.75"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tanne" x1="0" x2="1"><stop offset="0" stop-color="#1c5b41"/><stop offset="0.55" stop-color="#17503a"/><stop offset="1" stop-color="#0d3728"/></linearGradient>
+  </defs>
+  <ellipse cx="300" cy="672" rx="265" ry="26" fill="#dfeaf0"/>
+  <rect x="274" y="590" width="52" height="82" rx="5" fill="#5b3a22"/>`;
+  // Drei Zweiglagen von unten nach oben, jeweils mit geschwungener Unterkante
+  for (const [spitze, unten, halb, n] of [[345, 605, 240, 6], [205, 470, 180, 5], [82, 305, 122, 4]]) {
+    let d = `M 300 ${spitze} Q ${300 + halb * 0.35} ${(spitze + unten) / 2 + 25} ${300 + halb} ${unten}`;
+    const w = (2 * halb) / n;
+    for (let i = 0; i < n; i++) d += ` q ${-w / 2} 34 ${-w} 0`;
+    d += ` Q ${300 - halb * 0.35} ${(spitze + unten) / 2 + 25} 300 ${spitze} Z`;
+    svg('path', { d, fill: 'url(#tanne)', stroke: '#0b2f22', 'stroke-width': 2 }, b);
+  }
+  // Lichterketten: Bögen quer über den Baum
+  for (const [y, halb, n] of [[262, 78, 7], [368, 90, 9], [478, 148, 11], [592, 196, 14]]) {
+    const bogen = (t) => [300 + halb * t, y + 17 * (1 - t * t)];
+    svg('path', { d: `M ${300 - halb} ${y} Q 300 ${y + 34} ${300 + halb} ${y}`, fill: 'none', stroke: '#0b2f22', 'stroke-width': 2 }, b);
+    for (let i = 0; i < n; i++) {
+      const [cx, cy] = bogen((2 * i) / (n - 1) - 1);
+      lichter.push(svg('circle', { class: 'licht', cx, cy, r: 4.2 }, b));
+    }
+  }
+  AUFGABEN.forEach((a, i) => {
+    const [x, y] = POSITIONEN[i];
+    const g = svg('g', { class: `kugel f${i % 3}`, transform: `translate(${x} ${y})` }, b);
+    svg('circle', { class: 'schein', r: 62, fill: 'url(#schein)' }, g);
+    svg('rect', { x: -6, y: -40, width: 12, height: 10, rx: 2, fill: '#c9b27a' }, g);
+    svg('circle', { class: 'glas', r: 32 }, g);
+    svg('ellipse', { cx: -11, cy: -15, rx: 8, ry: 5, fill: '#fff', opacity: 0.4, transform: 'rotate(-35 -11 -15)' }, g);
+    const t = svg('text', { y: 10 }, g);
+    svg('circle', { class: 'ring', r: 42 }, g);
+    bedienbar(g, '', () => oeffneAufgabe(i));
+    kugeln.push({ g, t });
+  });
+  stern = svg('g', { id: 'stern', transform: 'translate(300 66)' }, b);
+  svg('circle', { class: 'schein', r: 100, fill: 'url(#schein)' }, stern);
+  svg('polygon', { class: 'umriss', points: sternPunkte(48) }, stern);
+  svg('circle', { r: 50, fill: 'transparent' }, stern);
+  bedienbar(stern, 'Stern', oeffneStern);
+  AUFGABEN.forEach(() => html('span', '', $('wort')));
+}
+
+function zeichne() {
+  AUFGABEN.forEach((a, i) => {
+    const an = geloest.has(i);
+    kugeln[i].g.classList.toggle('an', an);
+    kugeln[i].t.textContent = an ? a.buchstabe : i + 1;
+    kugeln[i].t.setAttribute('y', an ? 12 : 10);
+    kugeln[i].g.setAttribute('aria-label', `Kapitel ${i + 1}, ${a.titel}` + (an ? `, gelöst, Buchstabe ${a.buchstabe}` : ''));
+    const feld = $('wort').children[i];
+    feld.classList.toggle('an', an);
+    feld.textContent = an ? a.buchstabe : '';
+  });
+  const anteil = sternAn ? 1 : geloest.size / (AUFGABEN.length + 1);
+  // verstreut statt der Reihe nach: 17 ist teilerfremd zur Zahl der Lichter (41)
+  lichter.forEach((l, i) => l.classList.toggle('an', ((i * 17) % lichter.length) / lichter.length < anteil));
+  const alle = geloest.size === AUFGABEN.length;
+  stern.classList.toggle('bereit', alle && !sternAn);
+  stern.classList.toggle('an', sternAn);
+  stern.setAttribute('aria-label', sternAn ? 'Stern, leuchtet' : alle ? 'Stern: letzte Aufgabe öffnen' : 'Stern, noch verschlossen');
+  $('stand').replaceChildren();
+  if (sternAn) html('div', '', $('stand'), 'Frohe Weihnachten und einen guten Rutsch!').id = 'gruss';
+  else if (alle) mix($('stand'), 'Alle Kugeln leuchten. Jetzt fehlt nur noch der Stern: Tippen Sie auf die Baumspitze.');
+  else mix($('stand'), geloest.size ? `${geloest.size} von 9~Kugeln leuchten.` : 'Tippen Sie auf eine Kugel. Die Nummer ist das Kapitel.');
+  schnee(sternAn);
+}
+
+// ---------- Aufgaben ----------
+const dialog = $('dialog');
+let zurueckZu = null; // Fokus nach dem Schließen
+function oeffne(kapitel, titel, von) {
+  zurueckZu = von;
+  $('kapitel').textContent = kapitel;
+  $('titel').textContent = titel;
+  $('inhalt').replaceChildren();
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  return $('inhalt');
+}
+$('zu').onclick = () => dialog.close();
+dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+dialog.addEventListener('close', () => { zeichne(); if (zurueckZu) zurueckZu.focus({ preventScroll: true }); });
+
+function kasten(eltern, titel, absaetze) {
+  const k = html('div', 'kasten', eltern);
+  html('strong', '', k, titel);
+  for (const a of absaetze) html('p', '', k, a);
+  return k;
+}
+
+const versuche = AUFGABEN.map(() => 0);
+function oeffneAufgabe(i) {
+  const a = AUFGABEN[i];
+  const box = oeffne(`Kapitel ${i + 1}: ${a.kapitel}`, a.titel, kugeln[i].g);
+  const text = html('div', 'text', box);
+  for (const t of a.text) html(t.startsWith('$$') ? 'div' : 'p', '', text, t);
+
+  if (geloest.has(i)) return fertig();
+
+  const form = html('form', '', box);
+  form.noValidate = true;
+  const label = html('label', '', form);
+  if (a.vor) html('span', '', label, a.vor);
+  const feld = html('input', '', label);
+  feld.inputMode = 'text'; feld.autocomplete = 'off'; feld.maxLength = 12; feld.setAttribute('aria-label', 'Ihre Antwort');
+  if (a.einheit) html('span', '', label, a.einheit);
+  html('button', 'knopf', form, 'Prüfen').type = 'submit';
+  const meldung = html('p', 'meldung', box);
+  meldung.setAttribute('role', 'status');
+  const hilfe = html('div', '', box);
+  const reihe = html('div', 'reihe', box);
+  const tipp = html('button', 'knopf leise', reihe, 'Tipp');
+  tipp.type = 'button';
+  tipp.onclick = () => { kasten(hilfe, 'Tipp', [a.tipp]); tipp.hidden = true; };
+  // Niemand soll stecken bleiben: nach drei Versuchen gibt es den Lösungsweg.
+  const weg = html('button', 'knopf leise', reihe, 'Lösungsweg zeigen');
+  weg.type = 'button';
+  weg.hidden = versuche[i] < 3;
+  weg.onclick = () => { kasten(hilfe, 'Lösungsweg', a.weg); weg.hidden = true; };
+
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const z = zahl(feld.value);
+    meldung.className = 'meldung falsch';
+    if (z === null) { mix(meldung, 'Bitte geben Sie eine Zahl ein.'); feld.focus(); return; }
+    if (z === a.richtig) {
+      geloest.add(i);
+      sichern();
+      for (const el of [form, meldung, hilfe, reihe]) el.remove();
+      fertig(true);
+      return;
+    }
+    versuche[i]++;
+    mix(meldung, a.fehler[z] || 'Das stimmt noch nicht. Versuchen Sie es noch einmal.');
+    weg.hidden = weg.hidden && versuche[i] < 3 || hilfe.textContent.includes('Lösungsweg');
+    feld.select();
+  };
+  feld.focus();
+
+  function fertig(neu) {
+    const m = html('p', 'meldung gut', box, `${neu ? 'Richtig!' : 'Gelöst:'} ${a.vor ? a.vor + ' ' : ''}${a.richtig}${a.einheit ? '~' + a.einheit : ''}. Ihr Buchstabe ist ${a.buchstabe}.`);
+    m.setAttribute('role', 'status');
+    kasten(box, 'Lösungsweg', a.weg);
+    const zurueck = html('button', 'knopf', html('div', 'reihe', box), 'Zurück zum Baum');
+    zurueck.type = 'button';
+    zurueck.onclick = () => dialog.close();
+    zurueck.focus({ preventScroll: true });
+    m.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+// ---------- Stern: z⁵ = 32 ----------
+function oeffneStern() {
+  const alle = geloest.size === AUFGABEN.length;
+  const box = oeffne('Zum Schluss', 'Der Stern auf der Spitze', stern);
+  if (!alle) {
+    const rest = AUFGABEN.length - geloest.size;
+    html('p', '', box, `Der Stern wartet noch. Bringen Sie zuerst ${rest === 1 ? 'die letzte Kugel' : `die übrigen ${rest}~Kugeln`} zum Leuchten.`);
+    const ok = html('button', 'knopf', box, 'Zurück zum Baum');
+    ok.type = 'button'; ok.onclick = () => dialog.close(); ok.focus();
+    return;
+  }
+  const text = html('div', 'text', box);
+  html('p', '', text, 'Der Stern versteckt sich in der Gaußschen Zahlenebene, und zwar in den fünf Lösungen der Gleichung');
+  html('div', '', text, R`$$z^5=32.$$`);
+  const frage = html('p', '', text, 'Alle Lösungen haben denselben Betrag und liegen gleichmäßig verteilt auf einem Kreis. Wie groß ist der Betrag, und welcher Winkel liegt zwischen benachbarten Lösungen?');
+  const meldung = html('p', 'meldung');
+  meldung.setAttribute('role', 'status');
+
+  if (sternAn) { frage.remove(); ebene(true); return; }
+  const form = html('form', '', box);
+  form.noValidate = true;
+  const eingabe = (vor, name, nach) => {
+    const l = html('label', '', form);
+    html('span', '', l, vor);
+    const f = html('input', '', l);
+    f.autocomplete = 'off'; f.maxLength = 8; f.setAttribute('aria-label', name);
+    if (nach) html('span', '', l, nach);
+    return f;
+  };
+  const r = eingabe(R`$|z|=$`, 'Betrag'), phi = eingabe(R`$\Delta\varphi=$`, 'Winkel in Grad', '°');
+  html('button', 'knopf', form, 'Prüfen').type = 'submit';
+  box.append(meldung);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const a = zahl(r.value), b = zahl(phi.value);
+    if (a === 2 && b === 72) { form.remove(); frage.remove(); meldung.remove(); ebene(false); return; }
+    meldung.className = 'meldung falsch';
+    mix(meldung, a === null || b === null ? 'Bitte füllen Sie beide Felder mit einer Zahl aus.'
+      : a !== 2 && b !== 72 ? R`Beides stimmt noch nicht. Der Betrag ist $\sqrt[5]{32}$, und fünf gleiche Winkel ergeben zusammen einen Vollkreis.`
+      : a !== 2 ? R`Der Winkel stimmt. Der Betrag ist $\sqrt[5]{32}$, also die Zahl, deren fünfte Potenz 32 ist.`
+      : 'Der Betrag stimmt. Fünf gleiche Winkel ergeben zusammen einen Vollkreis, also 360°.');
+    (a !== 2 ? r : phi).select();
+  };
+  r.focus();
+
+  function ebene(schonFertig) {
+    const gut = html('p', 'meldung gut', text, `${schonFertig ? 'Gelöst:' : 'Richtig!'} ${R`$|z|=2$ und $\Delta\varphi=72^{\circ}$.`}`);
+    gut.setAttribute('role', 'status');
+    html('p', '', text, R`Die Lösungen sind $z_k=2\,\mathrm{e}^{(k-1)\cdot 72^{\circ}\,\mathrm{i}}$ mit $k=1,\dots,5$.`);
+    const auftrag = html('p', '', text);
+    const bild = svg('svg', { class: 'ebene', viewBox: '-155 -155 310 310', role: 'group', 'aria-label': 'Gaußsche Zahlenebene mit den fünf Lösungen' });
+    box.append(meldung, bild);
+    const RAD = 108;
+    const ort = (k, q = RAD) => [Math.cos((k * 2 * Math.PI) / 5) * q, -Math.sin((k * 2 * Math.PI) / 5) * q];
+    svg('line', { class: 'achse', x1: -150, y1: 0, x2: 150, y2: 0 }, bild);
+    svg('line', { class: 'achse', x1: 0, y1: -150, x2: 0, y2: 150 }, bild);
+    svg('text', { class: 'achsname', x: 141, y: 20 }, bild).textContent = 'Re';
+    svg('text', { class: 'achsname', x: 18, y: -138 }, bild).textContent = 'Im';
+    svg('circle', { class: 'kreis', r: RAD }, bild);
+    const dreh = svg('g', { class: 'dreh' }, bild);
+    const folge = [0, 2, 4, 1, 3, 0]; // jede zweite Lösung
+    // Fläche des Sterns: Die fünf Innenecken liegen beim 0,382-Fachen des Radius.
+    svg('polygon', { class: 'fuell', points: Array.from({ length: 10 }, (_, i) => ort(i / 2, i % 2 ? RAD * 0.382 : RAD).join(',')).join(' ') }, dreh);
+    const kanten = svg('g', {}, dreh);
+    const punkte = [0, 1, 2, 3, 4].map((k) => {
+      const [x, y] = ort(k);
+      const g = svg('g', { class: 'p' }, dreh);
+      svg('circle', { class: 'flaeche', cx: x, cy: y, r: 30 }, g);
+      svg('circle', { class: 'pkt', cx: x, cy: y, r: 7 }, g);
+      const [tx, ty] = k ? ort(k, RAD + 24) : [RAD + 20, -12];
+      const t = svg('text', { class: 'name', x: tx, y: ty + 5 }, g);
+      t.textContent = 'z';
+      svg('tspan', { dy: 4, 'font-size': 12, 'font-style': 'normal' }, t).textContent = k + 1;
+      bedienbar(g, `Lösung z${k + 1}`, () => waehle(k));
+      return g;
+    });
+    const reihe = html('div', 'reihe', box);
+    let schritt = 0; // Anzahl gezeichneter Kanten
+
+    function kante() {
+      const [x1, y1] = ort(folge[schritt]), [x2, y2] = ort(folge[schritt + 1]);
+      svg('line', { class: 'kante', x1, y1, x2, y2 }, kanten);
+      schritt++;
+    }
+    function markiere() {
+      punkte.forEach((g, k) => g.classList.toggle('jetzt', schritt < 5 && k === folge[schritt]));
+    }
+    function waehle(k) {
+      if (schritt >= 5 || k === folge[schritt]) return;
+      if (k !== folge[schritt + 1]) {
+        meldung.className = 'meldung falsch';
+        const nachbar = (folge[schritt] + 1) % 5 === k;
+        mix(meldung, nachbar ? 'Das ist der direkte Nachbar. Überspringen Sie ihn und nehmen Sie den nächsten Punkt.' : 'Bitte gegen den Uhrzeigersinn weitergehen und genau einen Punkt überspringen.');
+        return;
+      }
+      meldung.textContent = '';
+      kante();
+      markiere();
+      if (schritt === 5) {
+        meldung.className = 'meldung gut';
+        mix(meldung, 'Richtig! Alle fünf Lösungen sind verbunden.');
+        auftrag.before(meldung);
+        drehen();
+      }
+    }
+    function drehen() {
+      bild.classList.add('fertig');
+      mix(auftrag, R`Ein Stern! Er liegt nur noch auf der Seite. Eine Multiplikation mit $\mathrm{i}=\mathrm{e}^{90^{\circ}\mathrm{i}}$ dreht ihn um 90° gegen den Uhrzeigersinn.`);
+      const k = html('button', 'knopf', reihe, R`Alle Lösungen mit $\mathrm{i}$ multiplizieren`);
+      k.type = 'button';
+      k.focus({ preventScroll: true });
+      k.scrollIntoView({ block: 'nearest' });
+      k.onclick = () => {
+        bild.classList.add('gedreht');
+        k.remove();
+        mix(auftrag, 'Jetzt steht er aufrecht und kann auf die Spitze.');
+        const auf = html('button', 'knopf', reihe, 'Stern aufsetzen');
+        auf.type = 'button';
+        auf.focus({ preventScroll: true });
+        auf.onclick = () => { sternAn = true; sichern(); dialog.close(); scrollTo({ top: 0, behavior: ruhig ? 'auto' : 'smooth' }); };
+      };
+    }
+    if (schonFertig) {
+      while (schritt < 5) kante();
+      bild.classList.add('fertig', 'gedreht');
+      mix(auftrag, R`Verbindet man jede zweite Lösung und multipliziert alles mit $\mathrm{i}$, steht der Stern aufrecht.`);
+    } else {
+      mix(auftrag, R`Starten Sie bei $z_1$ (rot) und verbinden Sie gegen den Uhrzeigersinn immer jede zweite Lösung, bis Sie wieder bei $z_1$ sind. Tippen Sie dazu auf die Punkte.`);
+      markiere();
+      bild.scrollIntoView({ block: 'nearest' });
+    }
+  }
+}
+
+// ---------- Schnee, sobald der Stern leuchtet ----------
+let schneit = false;
+function schnee(an) {
+  const c = $('schnee');
+  if (!an || ruhig) { schneit = false; c.hidden = true; return; }
+  if (schneit) return;
+  schneit = true;
+  c.hidden = false;
+  const ctx = c.getContext('2d');
+  const neu = (oben) => ({ x: Math.random(), y: oben ? -0.02 : Math.random(), r: 1 + Math.random() * 2.6, v: 0.03 + Math.random() * 0.05, w: Math.random() * 6.3 });
+  const flocken = Array.from({ length: 110 }, () => neu(false));
+  let vorher = performance.now();
+  (function bild(jetzt) {
+    if (!schneit) return;
+    const dt = Math.min(0.05, Math.max(0, (jetzt - vorher) / 1000));
+    vorher = jetzt;
+    if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; }
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    flocken.forEach((f, i) => {
+      f.y += f.v * dt;
+      f.w += dt;
+      if (f.y > 1.02) flocken[i] = neu(true);
+      ctx.beginPath();
+      ctx.arc(f.x * c.width + Math.sin(f.w) * 12, f.y * c.height, f.r, 0, 7);
+      ctx.fill();
+    });
+    requestAnimationFrame(bild);
+  })(vorher);
+}
+
+$('neu').onclick = () => {
+  if (geloest.size && !confirm('Alle Kugeln wieder ausschalten und von vorn beginnen?')) return;
+  geloest.clear(); sternAn = false; versuche.fill(0); sichern(); zeichne();
+};
+
+baueBaum();
+zeichne();
+</script>
+</body>
+</html>
