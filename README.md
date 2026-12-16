@@ -4,7 +4,7 @@ Kurze Übungen im Hörsaal per QR-Code: Die Studierenden setzen ihre Antworten a
 
 **Live:** https://s-linden.github.io/mathematik-1-mini-uebungen/ (Repository bis November 2026: `mini-uebungen`; das Firebase-Projekt heißt weiterhin `mini-uebungen`.)
 
-1. **Beamer:** `index.html` zeigt einen QR-Code und zählt live die Abgaben.
+1. **Beamer:** `index.html` zeigt einen QR-Code und zählt live die Abgaben. Jedes Handy, das die Übung geöffnet hat, liegt als Ball auf einem Haufen; beim Absenden wird ein Ball in das Loch geputtet.
 2. **Handy:** `uebung.html` zeigt die Skizze und die Aufgaben. Die Antwort wird aus den erlaubten Vektoren angetippt (`a`, `−b`, …), Tippen von Formeln ist nicht nötig. Bis zum Ende der Abgabe lässt sich alles ändern. Pro Gerät zählt eine Abgabe.
 3. **Auswertung:** Pro Aufgabe erscheinen alle abgegebenen Antworten nach Häufigkeit, zunächst neutral, damit die richtige Antwort nicht verraten wird.
 4. **Lösung zeigen:** beendet die Abgabe, färbt die Antworten grün/rot und spielt den Lösungsweg in der Skizze ab. Wird ein Vektor gegen seine Pfeilrichtung durchlaufen, erscheint er mit Minuszeichen. Erst jetzt sehen die Handys bei dieser Aufgabe, ob ihre Antwort stimmt.
@@ -44,7 +44,7 @@ Wie bei den anderen Tools: ein kostenloses Firebase-Projekt (Spark-Tarif) mit
 - Firestore in `europe-west3 (Frankfurt)` mit den Regeln aus [`firestore.rules`](firestore.rules),
 - den Werten der Web-App in `js/config.js`.
 
-**Datenschutz:** Gespeichert werden nur zufällige Geräte-IDs und die Antworten, keine Namen. Die einzelnen Abgaben kann nur die Lehrperson lesen, die die Runde gestartet hat.
+**Datenschutz:** Gespeichert werden nur zufällige Geräte-IDs (ab dem Öffnen der Übung) und die Antworten, keine Namen. Die einzelnen Abgaben kann nur die Lehrperson lesen, die die Runde gestartet hat.
 
 > Eingerichtet ist das eigene Firebase-Projekt `mini-uebungen`: Firestore in `europe-west3`, anonyme Anmeldung aktiv, `s-linden.github.io` als Domain freigegeben, Gemini und Analytics aus.
 > Wer die Regeln in `firestore.rules` ändert, muss sie in der Konsole erneut einfügen und veröffentlichen.
@@ -68,6 +68,7 @@ Läuft das Tool künftig unter einer anderen Adresse oder einem anderen lokalen 
 | `js/uebungen.js` | Skizzen und Aufgaben |
 | `js/pruefung.js` | Antworten vergleichen und auszählen |
 | `js/skizze.js` | Skizze zeichnen, Lösungsweg abspielen |
+| `js/golf.js` | Minigolf auf dem Startbildschirm: ein Ball je Handy |
 | `js/backend.js` | Live-Abgleich über Firebase bzw. Demo-Modus |
 | `js/config.js` | Firebase-Zugangsdaten |
 | `firestore.rules` | Zugriffsregeln für die Datenbank |

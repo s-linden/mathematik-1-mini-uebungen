@@ -7,13 +7,17 @@
 
   let code = null;
   let runde = null;
-  let abgaben = [];
+  let abgaben = [];          // abgesendete Antworten
+  let geraete = [];          // alle Handys, die die Übung geöffnet haben: { id, fertig }
+  let geladen = false;       // Geräte der Runde schon empfangen? (nach dem Neuladen nicht alle neu fliegen lassen)
   let ansicht = 'qr';
   let aktiv = 0;             // Index der angezeigten Aufgabe
   let skizze = null;
   let skizzeFuer = null;     // Übung, für die die Skizze gezeichnet ist
   let startFuer = null;      // dasselbe für die Skizze auf dem Startbildschirm
   let unsubscribe = [];
+
+  const golf = Golf.erstelle($('golf'));
 
   for (const [id, u] of Object.entries(UEBUNGEN)) $('uebung').add(new Option(u.titel, id));
   $('uebung').hidden = Object.keys(UEBUNGEN).length < 2;
@@ -221,15 +225,23 @@
       }
       $('count').textContent = abgaben.length;
       $('count-label').textContent = abgaben.length === 1 ? 'Abgabe' : 'Abgaben';
-      $('status-text').textContent = runde.status === 'open' ? 'Abgabe läuft' : 'Abgabe beendet';
+      const unterwegs = geraete.length - abgaben.length;
+      $('status-text').textContent = runde.status !== 'open' ? 'Abgabe beendet' : unterwegs ? `${unterwegs} ${unterwegs === 1 ? 'arbeitet' : 'arbeiten'} noch` : 'Abgabe läuft';
+      if (geladen) golf.setze(geraete, runde.status === 'open');
     }
   }
 
   function watch() {
     unsubscribe.forEach((off) => off());
+    geladen = false;
     unsubscribe = [
       Backend.watchRunde(code, (r) => { runde = r; render(); }),
-      Backend.watchAbgaben(code, (list) => { abgaben = list; render(); }),
+      Backend.watchAbgaben(code, (list) => {
+        geladen = true;
+        geraete = list.map((g) => ({ id: g.id, fertig: Backend.abgegeben(g.antworten) }));
+        abgaben = list.filter((g) => Backend.abgegeben(g.antworten)).map((g) => g.antworten);
+        render();
+      }),
     ];
     renderQr();
   }
@@ -240,6 +252,8 @@
     localStorage.setItem(SESSION_KEY, code);
     runde = null;
     abgaben = [];
+    geraete = [];
+    golf.leeren();
     ansicht = 'qr';
     aktiv = 0;
     skizzeFuer = null;

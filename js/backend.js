@@ -53,9 +53,9 @@ const Backend = (() => {
       updateRunde(code, patch) {
         return ref(code).update(patch);
       },
-      // Nur für die Lehrperson: alle Abgaben als { Aufgabe: Antwort }.
+      // Nur für die Lehrperson: alle Geräte als { id, antworten: { Aufgabe: Antwort } }.
       watchAbgaben(code, cb) {
-        return ref(code).collection('abgaben').onSnapshot((snap) => cb(snap.docs.map((d) => d.data().antworten)));
+        return ref(code).collection('abgaben').onSnapshot((snap) => cb(snap.docs.map((d) => ({ id: d.id, antworten: d.data().antworten }))));
       },
       async getMeineAbgabe(code) {
         const snap = await ref(code).collection('abgaben').doc(uid).get();
@@ -175,7 +175,7 @@ const Backend = (() => {
       async updateRunde(code, patch) {
         write(code, Object.assign(read(code), patch));
       },
-      watchAbgaben: (code, cb) => watch(code, (st) => cb(st ? Object.values(st.abgaben) : [])),
+      watchAbgaben: (code, cb) => watch(code, (st) => cb(st ? Object.entries(st.abgaben).map(([id, antworten]) => ({ id, antworten })) : [])),
       async getMeineAbgabe(code) {
         const st = read(code);
         return (st && st.abgaben[uid]) || null;
@@ -191,11 +191,24 @@ const Backend = (() => {
             const kurz = testAntwort(a);
             if (kurz) antworten[a.id] = kurz;
           }
-          speichere(code, 'fake-' + Math.random().toString(36).slice(2, 10), antworten);
+          // Wie echte Geräte: erst anmelden, einige Sekunden später absenden
+          const id = 'fake-' + Math.random().toString(36).slice(2, 10);
+          speichere(code, id, { [DABEI]: '1' });
+          setTimeout(() => {
+            try { speichere(code, id, antworten); } catch { /* Abgabe inzwischen beendet */ }
+          }, 1500 + Math.random() * 6000);
         }
       },
     };
   }
 
-  return demo ? demoBackend() : firebaseBackend();
+  // Beim Öffnen der Übung meldet sich ein Handy mit diesem Platzhalter an (erscheint am Beamer als Ball).
+  // Die Abgabe überschreibt ihn. So genügen die vorhandenen Regeln in firestore.rules.
+  const DABEI = '_dabei';
+  const abgegeben = (antworten) => !!antworten && Object.keys(antworten).some((k) => k !== DABEI);
+  const backend = demo ? demoBackend() : firebaseBackend();
+  return Object.assign(backend, {
+    abgegeben,
+    anmelden: (code) => backend.abgeben(code, { [DABEI]: '1' }),
+  });
 })();

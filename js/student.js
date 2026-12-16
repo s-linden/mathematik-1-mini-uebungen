@@ -7,6 +7,7 @@
   let uebung = null;
   let gesendet = null;       // zuletzt abgeschickte Antworten
   let bearbeiten = false;
+  let angemeldet = false;    // Gerät steht schon in der Runde (angemeldet oder abgegeben)
   const eingaben = {};       // Aufgabe → Terme in Eingabereihenfolge bzw. gewählte Option
   const anzeigen = {};       // Aufgabe → Funktion, die die Eingabe neu zeichnet
 
@@ -442,6 +443,10 @@
       baueFormular();
       if (gesendet) setzeEingaben(gesendet);
     }
+    if (runde.status === 'open' && !angemeldet) {
+      angemeldet = true;
+      Backend.anmelden(code).catch(() => {}); // nur für die Bälle am Beamer, Abgeben geht auch ohne
+    }
     if (runde.status === 'open' && (bearbeiten || !gesendet)) show('form');
     else zeigeErgebnis();
   }
@@ -483,7 +488,9 @@
   if (!code) return message('Kein Code', 'Bitte scannen Sie den QR-Code am Beamer.');
   try {
     await Backend.init();
-    gesendet = await Backend.getMeineAbgabe(code);
+    const eintrag = await Backend.getMeineAbgabe(code);
+    angemeldet = !!eintrag;
+    gesendet = Backend.abgegeben(eintrag) ? eintrag : null;
   } catch (e) {
     return message('Keine Verbindung', 'Bitte prüfen Sie Ihre Internetverbindung und laden Sie die Seite neu.');
   }
