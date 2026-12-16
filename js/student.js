@@ -27,6 +27,10 @@
   function kurzform(a) {
     if (a.art === 'wahl') return eingaben[a.id];
     if (a.art === 'zahl') return eingaben[a.id] ? String(Number(eingaben[a.id])) : '';
+    if (a.art === 'schranke') {
+      const z = Pruefung.zahl(eingaben[a.id]);
+      return z === null ? '' : String(z);
+    }
     if (a.art === 'paar') {
       const z = eingaben[a.id].map(Pruefung.zahl);
       return z.every((x) => x !== null) ? Pruefung.paarKurz([[z[0], z[1]], [z[2], z[3]]]) : '';
@@ -183,6 +187,55 @@
     karte.append(kopf, zeile, optionen);
   }
 
+  // Die Zifferntastatur des iPhones hat kein Minus: Vorzeichen per Knopf umkehren, ohne die Tastatur zu schließen.
+  function vorzeichenKnopf(feldHolen) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'vorzeichen';
+    b.textContent = '± Vorzeichen';
+    b.setAttribute('aria-label', 'Vorzeichen im ausgewählten Feld umkehren');
+    b.addEventListener('pointerdown', (e) => e.preventDefault()); // Feld behält den Fokus
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    b.onclick = () => {
+      const feld = feldHolen();
+      if (!feld) return;
+      const v = feld.value.trim();
+      feld.value = /^[-−]/.test(v) ? v.slice(1) : '-' + v;
+      feld.dispatchEvent(new Event('input'));
+      feld.focus();
+    };
+    return b;
+  }
+
+  // Schranke: eine Zahl (auch negativ oder mit Komma), davor das Formelzeichen
+  function schrankeKarte(a, karte) {
+    const text = document.createElement('div');
+    text.className = 'satz text-wahl';
+    text.append(Object.assign(document.createElement('strong'), { textContent: a.nummer }), ' ',
+      Pruefung.mix(document.createElement('span'), a.text));
+    const zeile = document.createElement('div');
+    zeile.className = 'zahl-eingabe';
+    const feld = document.createElement('input');
+    feld.type = 'text';
+    feld.inputMode = 'decimal';
+    feld.autocomplete = 'off';
+    feld.maxLength = 9;
+    feld.setAttribute('aria-label', a.text);
+    feld.oninput = () => { eingaben[a.id] = feld.value; anzeigen[a.id](); };
+    zeile.append(Pruefung.setze(document.createElement('span'), a.groesse + '='), feld, vorzeichenKnopf(() => feld));
+    const hinweis = document.createElement('div');
+    hinweis.className = 'paar-hinweis';
+    anzeigen[a.id] = () => {
+      const w = eingaben[a.id];
+      if (feld.value !== w) feld.value = w;
+      const falsch = !unfertig(w) && Pruefung.zahl(w) === null;
+      feld.classList.toggle('ungueltig', falsch);
+      hinweis.textContent = falsch ? 'Bitte eine Zahl eingeben, z. B. 2, -1 oder 0,5.' : '';
+      aktualisiereKnopf();
+    };
+    karte.append(text, zeile, hinweis);
+  }
+
   // Zwei Vektoren als Spalten mit je zwei Eingabefeldern, daneben die Pfeile als Vorschau
   function paarKarte(a, karte) {
     const kopf = kopfElement(a);
@@ -214,22 +267,8 @@
     vorschau.className = 'paar-vorschau';
     zeile.appendChild(vorschau);
 
-    // Die Zifferntastatur des iPhones hat kein Minus: Vorzeichen per Knopf umkehren, ohne die Tastatur zu schließen.
-    const vorzeichen = document.createElement('button');
-    vorzeichen.type = 'button';
-    vorzeichen.className = 'vorzeichen';
-    vorzeichen.textContent = '± Vorzeichen';
+    const vorzeichen = vorzeichenKnopf(() => aktiv);
     vorzeichen.disabled = true;
-    vorzeichen.setAttribute('aria-label', 'Vorzeichen im ausgewählten Feld umkehren');
-    vorzeichen.addEventListener('pointerdown', (e) => e.preventDefault()); // Feld behält den Fokus
-    vorzeichen.addEventListener('mousedown', (e) => e.preventDefault());
-    vorzeichen.onclick = () => {
-      if (!aktiv) return;
-      const v = aktiv.value.trim();
-      aktiv.value = /^[-−]/.test(v) ? v.slice(1) : '-' + v;
-      aktiv.dispatchEvent(new Event('input'));
-      aktiv.focus();
-    };
 
     const hinweis = document.createElement('div');
     hinweis.className = 'paar-hinweis';
@@ -283,7 +322,7 @@
   function baueFormular() {
     const box = $('aufgaben');
     box.replaceChildren();
-    for (const a of uebung.aufgaben) eingaben[a.id] = a.art === 'wahl' || a.art === 'zahl' ? '' : a.art === 'paar' ? ['', '', '', ''] : [];
+    for (const a of uebung.aufgaben) eingaben[a.id] = ['wahl', 'zahl', 'schranke'].includes(a.art) ? '' : a.art === 'paar' ? ['', '', '', ''] : [];
     for (const a of uebung.aufgaben) {
       if (a.vorab) {
         const p = document.createElement('p');
@@ -296,6 +335,7 @@
       if (a.art === 'wahl') wahlKarte(a, karte);
       else if (a.art === 'paar') paarKarte(a, karte);
       else if (a.art === 'zahl') zahlKarte(a, karte);
+      else if (a.art === 'schranke') schrankeKarte(a, karte);
       else vektorKarte(a, karte);
       box.appendChild(karte);
       anzeigen[a.id]();
@@ -307,6 +347,8 @@
       if (a.art === 'paar') {
         const p = Pruefung.paar(antworten[a.id]);
         eingaben[a.id] = p ? p.flat().map((x) => String(x).replace('.', ',')) : ['', '', '', ''];
+      } else if (a.art === 'schranke') {
+        eingaben[a.id] = (antworten[a.id] || '').replace('.', ',');
       } else {
         eingaben[a.id] = a.art === 'wahl' || a.art === 'zahl' ? (antworten[a.id] || '') : Pruefung.terme(antworten[a.id]);
       }

@@ -226,4 +226,76 @@ const UEBUNGEN = {
       ];
     })(),
   },
+
+  // Folgen (Kapitel 9). Aufgabe mit art: 'schranke' = Eingabe einer Zahl, bei der viele Antworten richtig sind.
+  //   groesse: Formelzeichen vor dem Eingabefeld
+  //   ab / bis: richtig ist jede Zahl >= ab bzw. <= bis
+  //   beispiel: wird als Lösung genannt; testfalsch: falsche Antworten für die Test-Stimmen im Demo-Modus
+  'folgen-eigenschaften': {
+    titel: 'Eigenschaften von Folgen',
+    art: 'auswahl',
+    hinweis: '',
+    gruppen: [
+      { nr: '1', text: '' },
+      { nr: '2', text: String.raw`Gegeben ist die Folge $a_k=\dfrac{k}{k+1}$ mit $ {k=0,1,2,\ldots}$` },
+    ],
+    aufgaben: [
+      {
+        id: 'i', art: 'wahl', gruppe: '1', teil: 'i)', nummer: 'i)',
+        text: 'Folgen sind Funktionen. Wie lautet ihr Definitionsbereich?',
+        frage: 'Definitionsbereich einer Folge',
+        optionen: [
+          { wert: 'z', anzeige: String.raw`$\mathbb{D}=\mathbb{Z}$` },
+          { wert: 'r', anzeige: String.raw`$\mathbb{D}=\mathbb{R}$` },
+          { wert: 'q', anzeige: String.raw`$\mathbb{D}=\mathbb{Q}$` },
+          { wert: 'n', anzeige: String.raw`$\mathbb{D}=\mathbb{N}$` },
+        ],
+        richtig: 'n',
+        grund: [
+          String.raw`Jedem Index $k \in \mathbb{N}$ wird genau ein Folgenglied $a_k$ zugeordnet: $k \mapsto a_k$`,
+          String.raw`Wir schreiben $a_k$ statt $f(k)$.`,
+        ],
+      },
+      {
+        id: 'ii', art: 'wahl', gruppe: '2', teil: 'ii)', nummer: 'ii)', mehrfach: true,
+        vorab: String.raw`Gegeben ist die Folge $a_k=\dfrac{k}{k+1}$ mit $ {k=0,1,2,\ldots}$`,
+        text: 'Die Folge ist … (mehrere Antworten möglich)',
+        frage: 'Die Folge ist …',
+        optionen: [
+          { wert: 'a', anzeige: 'alternierend' },
+          { wert: 'b', anzeige: 'monoton fallend' },
+          { wert: 'c', anzeige: 'monoton steigend' },
+          { wert: 'd', anzeige: 'streng monoton steigend' },
+          { wert: 'e', anzeige: 'nach unten beschränkt' },
+          { wert: 'f', anzeige: 'nach oben beschränkt' },
+          { wert: 'g', anzeige: 'beschränkt' },
+        ],
+        richtig: ['c', 'd', 'e', 'f', 'g'],
+        grund: [
+          String.raw`$a_0=0,\ a_1=\tfrac12,\ a_2=\tfrac23,\ a_3=\tfrac34,\ \ldots$ Kein Glied ist negativ, also nicht alternierend.`,
+          String.raw`$a_{k+1}-a_k=\tfrac{k+1}{k+2}-\tfrac{k}{k+1}=\tfrac{1}{(k+1)(k+2)}>0$, also streng monoton steigend.`,
+          'Jede streng monoton steigende Folge ist auch monoton steigend.',
+          'Nach unten und nach oben beschränkt heißt: beschränkt.',
+        ],
+      },
+      {
+        id: 'iii', art: 'schranke', gruppe: '2', teil: 'iii)', nummer: 'iii)',
+        text: 'Geben Sie eine obere Schranke der Folge an.', frage: 'Obere Schranke $S_o$',
+        groesse: 'S_o', ab: 1, beispiel: 1, testfalsch: [0, 0.5, 0.9, 0.99],
+        grund: [
+          String.raw`Der Zähler $k$ ist kleiner als der Nenner $k+1$, also $a_k<1$ für alle $k$.`,
+          String.raw`Damit ist $S_o=1$ eine obere Schranke, und jede größere Zahl auch.`,
+        ],
+      },
+      {
+        id: 'iv', art: 'schranke', gruppe: '2', teil: 'iv)', nummer: 'iv)',
+        text: 'Geben Sie eine untere Schranke der Folge an.', frage: 'Untere Schranke $S_u$',
+        groesse: 'S_u', bis: 0, beispiel: 0, testfalsch: [1, 0.5, 0.1],
+        grund: [
+          String.raw`Zähler und Nenner sind nie negativ, also $a_k\geq 0$ für alle $k$.`,
+          String.raw`Damit ist $S_u=0$ eine untere Schranke, und jede kleinere Zahl auch.`,
+        ],
+      },
+    ],
+  },
 };

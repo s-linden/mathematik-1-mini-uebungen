@@ -95,7 +95,7 @@
     if (skizze && skizze.aufgabe) skizze.aufgabe(a);
     Pruefung.mix($('frage'), Pruefung.frage(a));
     // Lange Textantworten brauchen eine breitere Spalte.
-    $('antworten').classList.toggle('formeln', !!a.text && a.optionen.some((o) => o.anzeige.includes('pmatrix')));
+    $('antworten').classList.toggle('formeln', !!a.optionen && a.optionen.some((o) => o.anzeige.includes('pmatrix')));
     $('antworten').classList.toggle('breit',a.art === 'paar' || (a.art === 'wahl' && a.optionen.some((o) => !o.anzeige.startsWith('$'))));
 
     $('zusammenfassung').textContent = frei
@@ -108,7 +108,10 @@
 
     // Nach der Freigabe steht die richtige Antwort immer oben, auch wenn sie niemand gegeben hat.
     let liste = ergebnis.antworten;
-    if (frei) {
+    if (frei && a.art === 'schranke') {
+      // Viele Antworten sind richtig: alle richtigen zuerst, jeweils nach Häufigkeit
+      liste = [...liste.filter((x) => x.richtig), ...liste.filter((x) => !x.richtig)];
+    } else if (frei) {
       const form = Pruefung.loesung(a);
       liste = [{ kurz: form, n: ergebnis.richtig, richtig: true }, ...liste.filter((x) => !x.richtig)];
     }

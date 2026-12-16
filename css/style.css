@@ -499,3 +499,5 @@ button.klein { font-size: 0.95rem; padding: 0.4em 0.8em; }
 .melone-skizze .rechnung.schritt2 { opacity: 0; transition: opacity 0.6s; }
 .melone-skizze.fertig .rechnung.schritt2 { opacity: 1; }
 .melone-skizze .rechnung.ergebnis { font-weight: 700; fill: var(--richtig); font-size: 31px; }
+.zahl-eingabe input.ungueltig { border-color: var(--falsch); background: #fdecea; }
+.zahl-eingabe .vorzeichen { margin-top: 0; }

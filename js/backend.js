@@ -135,6 +135,11 @@ const Backend = (() => {
         const b = zufall < 0.65 ? richtigesB : [z(), z()];
         return Pruefung.paarKurz([u, b]);
       }
+      if (a.art === 'schranke') {
+        const aus = (l) => String(l[Math.floor(Math.random() * l.length)]);
+        if (zufall < 0.45) return String(a.beispiel);
+        return aus(zufall < 0.7 ? (a.ab !== undefined ? [a.ab + 1, a.ab + 9, a.ab + 99] : [a.bis - 1, a.bis - 5, a.bis - 17.3]) : a.testfalsch);
+      }
       if (a.art === 'zahl') {
         if (zufall < 0.5) return String(a.richtig);
         const falsch = a.testfalsch || [130, 140, 160, 170, 300, 100, 75];

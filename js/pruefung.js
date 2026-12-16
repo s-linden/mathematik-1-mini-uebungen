@@ -50,6 +50,9 @@ const Pruefung = (() => {
     return ZAHL.test(t) ? Number(t) : null;
   }
 
+  // Schranken: Kurzform ist die Zahl selbst, z. B. "1" oder "-17.3"; richtig ist jede Zahl >= ab bzw. <= bis
+  const schrankeOk = (a, kurz) => (a.ab !== undefined ? Number(kurz) >= a.ab : Number(kurz) <= a.bis);
+
   const paarKurz = ([[a1, a2], [b1, b2]]) => `${a1},${a2};${b1},${b2}`;
 
   // Kategorie eines Paares für die Aufgabe: 'ok' oder der Grund, warum nicht
@@ -93,6 +96,7 @@ const Pruefung = (() => {
     }
     if (aufgabe.art === 'wahl') return aufgabe.optionen.some((o) => o.wert === kurz);
     if (aufgabe.art === 'paar') return !!paar(kurz);
+    if (aufgabe.art === 'schranke') return ZAHL.test(kurz) && String(Number(kurz)) === kurz;
     if (kurz === '0') return true;
     return /^(?:[+-]\d{0,2}[a-z])+$/.test(kurz) && zerlege(kurz).every(({ v }) => aufgabe.aus.includes(v));
   }
@@ -121,19 +125,20 @@ const Pruefung = (() => {
   }
   function anzeige(a, kurz) {
     if (a.art === 'zahl') return `${kurz} ${a.einheit}`;
+    if (a.art === 'schranke') return `$${a.groesse}=${zahlTex(kurz)}$`;
     if (a.art === 'wahl') return option(a, kurz);
     if (a.art === 'paar') return `$${paarTex(paar(kurz))}$`;
     return `$${texKurz(kurz)}$`;
   }
   function frage(a) {
-    if (a.art === 'zahl') return a.frage;
+    if (a.art === 'zahl' || a.art === 'schranke') return a.frage;
     if (a.art === 'wahl' && a.text) return a.frage;
     if (a.art === 'wahl') return `${a.vor} ${a.luecke} ${a.nach}`;
     if (a.art === 'paar') return String.raw`$\vec{a},\vec{b}\neq\vec{0}$, die ${a.eigenschaft}`;
     return `$${texFrage(a)}$`;
   }
   function satz(a, kurz) {
-    if (a.art === 'zahl') return anzeige(a, kurz);
+    if (a.art === 'zahl' || a.art === 'schranke') return anzeige(a, kurz);
     if (a.art === 'wahl' && a.text) return option(a, kurz);
     if (a.art === 'wahl') return `${a.vor} ${option(a, kurz)} ${a.nach}`;
     if (a.art === 'paar') return anzeige(a, kurz);
@@ -141,11 +146,16 @@ const Pruefung = (() => {
   }
   function loesungSatz(a) {
     if (a.art === 'zahl') return anzeige(a, loesung(a));
+    if (a.art === 'schranke') return `zum Beispiel ${anzeige(a, String(a.beispiel))}`;
     if (a.art === 'wahl') return satz(a, loesung(a));
     if (a.art === 'paar') return `Zum Beispiel $${paarTex(a.beispiel)}$`;
     return `$${texLoesung(a)}$`;
   }
-  const richtig = (a, kurz) => (a.art === 'paar' ? kategorie(a, kurz) === 'ok' : kurz === loesung(a));
+  function richtig(a, kurz) {
+    if (a.art === 'paar') return kategorie(a, kurz) === 'ok';
+    if (a.art === 'schranke') return schrankeOk(a, kurz);
+    return kurz === loesung(a);
+  }
 
   // Ergebnis je Aufgabe: Antworten nach Häufigkeit, die richtige Antwort ist markiert.
   // Bei Vektorpaaren zusätzlich nach Kategorie (richtig bzw. Grund für falsch).
